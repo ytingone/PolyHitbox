@@ -4,7 +4,6 @@ import net.minecraft.client.player.LocalPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.ExperienceOrb
 import net.minecraft.world.entity.Mob
-//? if >1.8.9
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.decoration.HangingEntity
@@ -28,7 +27,7 @@ import net.minecraft.world.entity.projectile.Snowball
 import net.minecraft.world.entity.projectile.ThrownEgg
 import net.minecraft.world.entity.projectile.ThrownEnderpearl
 *///?}
-//? if >1.8.9 && <1.21.11
+//? if <1.21.11
 //import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge
 import java.util.concurrent.ConcurrentHashMap
 
@@ -57,17 +56,11 @@ enum class HitboxCategory(
     WITHER_SKULL("Wither Skull", { it is WitherSkull }, HIGH),
     ENDER_PEARL("Ender Pearl", { it is ThrownEnderpearl }, HIGH),
     SNOWBALL_EGG("Snowball & Egg", { it is Snowball || it is ThrownEgg }, HIGH),
-    //? if >1.8.9 {
     WIND_CHARGE("Wind Charge", { it is AbstractWindCharge }, HIGH),
-    //?} else
-    //WIND_CHARGE("Wind Charge", { false }),
     FRAMES("Frames", { it is HangingEntity }),
     ARMOR_STAND("Armor Stand", { it is ArmorStand }),
     ITEM("Item", { it is ItemEntity }),
-    //? if >1.8.9 {
     END_CRYSTAL("End Crystal", { it is EndCrystal }),
-    //?} else
-    //END_CRYSTAL("End Crystal", { false }),
     XP("XP", { it is ExperienceOrb });
 
     companion object {
@@ -109,18 +102,14 @@ enum class HitboxCategory(
             for (category in all) {
                 val cfg = effective(category.config)
                 when (cfg.showCondition) {
-                    ALWAYS -> if (ModConfig.hideAll) continue
-                    TOGGLED -> if (!ModConfig.toggled) continue
+                    ALWAYS -> if (ModConfig.current.hideAll) continue
+                    TOGGLED -> if (!ModConfig.current.toggled) continue
                     NEVER -> continue
                 }
                 if (!cfg.showSide && !cfg.showOutline && !cfg.showEyeHeight && !cfg.showViewRay) continue
                 return true
             }
             return false
-        }
-
-        fun resolveColors() {
-            for (category in all) category.config.resolveColors()
         }
     }
 }

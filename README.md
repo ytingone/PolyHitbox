@@ -16,8 +16,6 @@ PolyHitbox replaces Minecraft's hitboxes with ones you can style, down to which 
 - A different color while an entity is in i-frames, so you can see when it can be hit again
 - Draw hitboxes on top of their entity
 
-![Picking an outline color](.github/images/color.gif)
-
 ### When they show
 
 - Always, only for the entity under your crosshair, or toggled with a keybind
@@ -26,11 +24,15 @@ PolyHitbox replaces Minecraft's hitboxes with ones you can style, down to which 
 
 ### Per entity type
 
-All of the above can be set differently for players, yourself, mobs, monsters, projectiles, arrows, fireballs, wither skulls, item frames, armor stands, items, end crystals (1.21+) and XP orbs.
+All of the above can be set differently for players, yourself, mobs, monsters, projectiles, arrows, fireballs, wither skulls, item frames, armor stands, items, end crystals and XP orbs.
 
-![Entity tabs](.github/images/entity-tabs.gif)
+## Configuration
 
-On 1.8.9, "Accurate Hitboxes" draws each hitbox at the size attacks register against.
+Install [Cloth Config](https://modrinth.com/mod/cloth-config) and [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin). To edit settings in-game, install [Mod Menu](https://modrinth.com/mod/modmenu), select **PolyHitbox** in the Mods list, and click **Configure**.
+
+Turn on **Enabled** in General and save. **F3+B** toggles hitboxes by default. To use one key, clear **Toggle Modifier** with Escape and set **Toggle Key**.
+
+Settings are stored in `config/polyhitbox.json`. When importing an older configuration, PolyHitbox keeps a copy in `config/polyhitbox.json.bak`. Animated colors import as their base color.
 
 ## Compatibility
 
@@ -38,10 +40,7 @@ PolyHitbox doesn't work together with Combat Hitboxes.
 
 ## Supported versions
 
-- Minecraft 1.8.9 on Ornithe.
-- Minecraft 1.21.1, 1.21.11, and 26.1-26.3 on Fabric.
-
-PolyHitbox needs [OneConfig](https://modrinth.com/mod/oneconfig) and Fabric Language Kotlin.
+Minecraft 1.21.1, 1.21.11, and 26.1–26.4 on Fabric.
 
 ## Support
 

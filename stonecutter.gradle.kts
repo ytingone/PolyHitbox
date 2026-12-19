@@ -21,27 +21,5 @@ stonecutter parameters {
                 "classTweaker v1 named",
             )
         }
-        string(eval(current.version, "= 1.8.9")) {
-            replace(
-                "com.mojang.blaze3d.platform.InputConstants",
-                "org.polyfrost.oneconfig.internal.legacy.InputConstants",
-            )
-            replace(
-                "net.minecraft.client.gui.screens.Screen",
-                "net.minecraft.client.gui.screen.Screen",
-            )
-            replace(
-                "import com.mojang.blaze3d.vertex.VertexConsumer",
-                "import com.mojang.blaze3d.vertex.BufferBuilder as VertexConsumer",
-            )
-            replace(
-                "net.minecraft.util.Mth",
-                "org.polyfrost.polyhitbox.legacy.Mth",
-            )
-            replace(
-                "net.minecraft.world.entity.projectile.Fireball",
-                "org.polyfrost.polyhitbox.legacy.Fireball",
-            )
-        }
     }
 }

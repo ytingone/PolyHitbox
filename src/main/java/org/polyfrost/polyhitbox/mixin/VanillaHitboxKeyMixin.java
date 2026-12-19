@@ -1,56 +1,47 @@
 package org.polyfrost.polyhitbox.mixin;
 
-//? if = 1.8.9
-//import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-//? if >1.8.9
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyboardHandler;
-//? if >=1.21.11 || = 1.8.9
+//? if >=1.21.11 {
 import net.minecraft.client.Minecraft;
-//? if >=1.21.10
 import net.minecraft.client.input.KeyEvent;
-//? if = 1.8.9
-//import net.minecraft.client.render.entity.EntityRenderDispatcher;
-//? if <1.21.11 && >1.8.9
-//import org.lwjgl.glfw.GLFW;
+//?}
+import org.polyfrost.polyhitbox.PolyHitboxClient;
 import org.polyfrost.polyhitbox.config.ModConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// The vanilla hitbox state is left exactly as the player set it while PolyHitbox is enabled
-// so the vanilla bind must not flip it either, and PolyHitbox brings its own toggle instead
-// Returning true reports the key as a handled debug action, which is what stops releasing the
-// debug modifier from opening the debug overlay
-//? if >=1.21.11 {
 @Mixin(KeyboardHandler.class)
 public class VanillaHitboxKeyMixin {
+    @Inject(method = "keyPress", at = @At("HEAD"))
+    //? if >=1.21.11 {
+    private void polyhitbox$toggle(long window, int action, KeyEvent event, CallbackInfo ci) {
+        if (action == InputConstants.PRESS) PolyHitboxClient.onPress(InputConstants.getKey(event));
+    }
+    //?} else {
+    /*private void polyhitbox$toggle(long window, int key, int scanCode, int action, int modifiers, CallbackInfo ci) {
+        if (action == InputConstants.PRESS) PolyHitboxClient.onPress(InputConstants.getKey(key, scanCode));
+    }
+    *///?}
+
+    // Leave vanilla hitboxes unchanged. Reporting a handled debug action also prevents
+    // releasing F3 from opening the debug overlay.
+    //? if >=1.21.11 {
     @Inject(method = "handleDebugKeys(Lnet/minecraft/client/input/KeyEvent;)Z", at = @At("HEAD"), cancellable = true)
     private void polyhitbox$suppressVanillaToggle(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (ModConfig.INSTANCE.getEnabled() && Minecraft.getInstance().options.keyDebugShowHitboxes.matches(event)) {
+        if (ModConfig.getCurrent().getEnabled() && Minecraft.getInstance().options.keyDebugShowHitboxes.matches(event)) {
             cir.setReturnValue(true);
         }
     }
-}
-//?} elif >1.8.9 {
-/*@Mixin(KeyboardHandler.class)
-public class VanillaHitboxKeyMixin {
-    @Inject(method = "handleDebugKeys(I)Z", at = @At("HEAD"), cancellable = true)
+    //?} else {
+    /*@Inject(method = "handleDebugKeys(I)Z", at = @At("HEAD"), cancellable = true)
     private void polyhitbox$suppressVanillaToggle(int key, CallbackInfoReturnable<Boolean> cir) {
-        if (ModConfig.INSTANCE.getEnabled() && key == GLFW.GLFW_KEY_B) {
+        if (ModConfig.getCurrent().getEnabled() && key == InputConstants.KEY_B) {
             cir.setReturnValue(true);
         }
     }
-}*/
-//?} else {
-/*@Mixin(Minecraft.class)
-public class VanillaHitboxKeyMixin {
-    @WrapWithCondition(
-        method = "tick()V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/EntityRenderDispatcher;setRenderHitboxes(Z)V")
-    )
-    private boolean polyhitbox$suppressVanillaToggle(EntityRenderDispatcher dispatcher, boolean renderHitboxes) {
-        return !ModConfig.INSTANCE.getEnabled();
-    }
-}*/
-//?}
+    *///?}
+}

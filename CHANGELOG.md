@@ -1,3 +1,7 @@
+## Unreleased
+- Replaced OneConfig with Cloth Config and a settings screen accessible from Mod Menu
+- Dropped support for Minecraft 1.8.9 on Ornithe
+
 ## 1.4.8
 - Improved hitbox rendering performance
 - Fixed hitboxes looking wrong with Cera shaders

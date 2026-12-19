@@ -1,16 +1,16 @@
 package org.polyfrost.polyhitbox.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-//? if <1.21.11 && >1.8.9
+//? if <1.21.11
 //import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.LevelRenderer;
-//? if <1.21.11 && >1.8.9 {
+//? if <1.21.11 {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderBuffers;
 *///?}
 //? if >=26.2
 import net.minecraft.client.renderer.SubmitNodeCollector;
-//? if = 1.21.11 || = 1.21.10 || = 1.8.9
+//? if = 1.21.11 || = 1.21.10
 //import net.minecraft.client.renderer.culling.Frustum;
 //? if >=26.1
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -62,7 +62,7 @@ public class HitboxRenderMixin {
         HitboxRenderer.INSTANCE.renderHitboxes(this.polyhitbox$frustum);
     }
 }
-*///?} elif >1.8.9 {
+*///?} else {
 /*@Mixin(LevelRenderer.class)
 public class HitboxRenderMixin {
     @Shadow @Final private RenderBuffers renderBuffers;
@@ -92,14 +92,6 @@ public class HitboxRenderMixin {
     )
     private void polyhitbox$render(CallbackInfo ci) {
         HitboxRenderer.INSTANCE.renderHitboxes(this.renderBuffers.bufferSource());
-    }
-}*/
-//?} else {
-/*@Mixin(LevelRenderer.class)
-public class HitboxRenderMixin {
-    @Inject(method = "renderEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;F)V", at = @At("TAIL"))
-    private void polyhitbox$render(Entity camera, Frustum frustum, float partialTicks, CallbackInfo ci) {
-        HitboxRenderer.INSTANCE.renderHitboxes(frustum);
     }
 }*/
 //?}

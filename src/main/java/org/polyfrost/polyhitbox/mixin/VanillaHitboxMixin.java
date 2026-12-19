@@ -4,12 +4,10 @@ package org.polyfrost.polyhitbox.mixin;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
 import net.minecraft.util.debug.DebugValueAccess;
-//?} elif >1.8.9 {
+//?} else {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-*///?} else {
-/*import net.minecraft.client.render.entity.EntityRenderDispatcher;
 *///?}
 //? if <1.21.5
 //import net.minecraft.world.entity.Entity;
@@ -26,23 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class VanillaHitboxMixin {
     @Inject(method = "emitGizmos", at = @At("HEAD"), cancellable = true)
     private void polyhitbox$suppressVanillaHitbox(double camX, double camY, double camZ, DebugValueAccess debugValues, Frustum frustum, float partialTicks, CallbackInfo ci) {
-        if (ModConfig.INSTANCE.getEnabled()) ci.cancel();
+        if (ModConfig.getCurrent().getEnabled()) ci.cancel();
     }
 }
-//?} elif >1.8.9 {
-/*@Mixin(EntityRenderDispatcher.class)
-public class VanillaHitboxMixin {
-    @Inject(method = "renderHitbox", at = @At("HEAD"), cancellable = true)
-    private static void polyhitbox$suppressVanillaHitbox(PoseStack pose, VertexConsumer vc, Entity entity, float a, float b, float c, float d, CallbackInfo ci) {
-        if (ModConfig.INSTANCE.getEnabled()) ci.cancel();
-    }
-}*/
 //?} else {
 /*@Mixin(EntityRenderDispatcher.class)
 public class VanillaHitboxMixin {
     @Inject(method = "renderHitbox", at = @At("HEAD"), cancellable = true)
-    private void polyhitbox$suppressVanillaHitbox(Entity entity, double x, double y, double z, float yaw, float partialTicks, CallbackInfo ci) {
-        if (ModConfig.INSTANCE.getEnabled()) ci.cancel();
+    private static void polyhitbox$suppressVanillaHitbox(PoseStack pose, VertexConsumer vc, Entity entity, float a, float b, float c, float d, CallbackInfo ci) {
+        if (ModConfig.getCurrent().getEnabled()) ci.cancel();
     }
 }*/
 //?}

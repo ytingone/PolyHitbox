@@ -32,7 +32,7 @@ import net.irisshaders.iris.api.v0.IrisProgram
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.resources.Identifier
-//?} elif >1.8.9 {
+//?} else {
 /*import net.minecraft.client.renderer.RenderType
 *///?}
 
@@ -67,7 +67,7 @@ internal object HitboxRenderTypes {
         val api = IrisApi.getInstance()
         if (api.minorApiRevision >= 3) api.assignPipeline(pipeline, IrisProgram.BASIC)
     }
-    //?} elif >1.8.9 {
+    //?} else {
     /*val opaque: RenderType get() = RenderType.debugQuads()
 
     val translucent: RenderType get() = RenderType.debugStructureQuads()

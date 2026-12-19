@@ -9,6 +9,7 @@
     "FogCaptureMixin",
     "FovAccessor",
     "HitboxRenderMixin",
+    "MouseButtonMixin",
     "VanillaHitboxKeyMixin",
     "VanillaHitboxMixin"
   ],

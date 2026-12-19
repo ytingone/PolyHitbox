@@ -1,10 +1,7 @@
 package org.polyfrost.polyhitbox.mixin;
 
-//? if >1.8.9
 import net.minecraft.client.Camera;
-//? if = 1.8.9 {
-/*import net.minecraft.client.render.GameRenderer;
-*///?} elif <26.1 {
+//? if <26.1 {
 /*import net.minecraft.client.renderer.GameRenderer;
 *///?}
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,16 +21,10 @@ public interface FovAccessor {
     @Invoker("getFov")
     float polyhitbox$fov(Camera camera, float partialTick, boolean useFovSetting);
 }
-*///?} elif >1.8.9 {
+*///?} else {
 /*@Mixin(GameRenderer.class)
 public interface FovAccessor {
     @Invoker("getFov")
     double polyhitbox$fov(Camera camera, float partialTick, boolean useFovSetting);
-}*/
-//?} else {
-/*@Mixin(GameRenderer.class)
-public interface FovAccessor {
-    @Invoker("getFov")
-    float polyhitbox$fov(float partialTick, boolean useFovSetting);
 }*/
 //?}

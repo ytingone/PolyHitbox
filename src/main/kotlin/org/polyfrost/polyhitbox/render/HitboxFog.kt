@@ -1,6 +1,6 @@
 package org.polyfrost.polyhitbox.render
 
-//? if <1.21.8 && >1.8.9 {
+//? if <1.21.8 {
 /*import com.mojang.blaze3d.shaders.FogShape
 import com.mojang.blaze3d.systems.RenderSystem
 *///?}
@@ -84,7 +84,7 @@ object HitboxFog {
         distance >= end -> 1f
         else -> (distance - start) / (end - start)
     }
-    //?} elif >1.8.9 {
+    //?} else {
     /*private const val SMOOTH_PIECES = 8
 
     private var start = Float.MAX_VALUE
@@ -132,19 +132,6 @@ object HitboxFog {
         val t = (distance - start) / (end - start)
         return t * t * (3f - 2f * t)
     }
-    *///?} else {
-    /*// GL fog stays enabled on 1.8.9
-    fun beginFrame() {}
-
-    fun distanceA(x: Double, y: Double, z: Double): Double = 0.0
-
-    fun distanceB(x: Double, y: Double, z: Double): Double = 0.0
-
-    fun dominance(a: Double, b: Double): Double = 0.0
-
-    private fun spansFinite(): Boolean = true
-
-    private fun value(a: Double, b: Double): Float = 0f
     *///?}
 
     const val SPLIT = 0

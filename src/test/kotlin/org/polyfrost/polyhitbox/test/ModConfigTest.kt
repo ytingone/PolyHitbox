@@ -1,0 +1,105 @@
+package org.polyfrost.polyhitbox.test
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.polyfrost.polyhitbox.config.HitboxConfig
+import org.polyfrost.polyhitbox.config.ModConfig
+import java.nio.file.Files
+import java.nio.file.Path
+
+class ModConfigTest {
+    @TempDir
+    lateinit var dir: Path
+
+    private val file get() = dir.resolve("polyhitbox.json")
+
+    @Test
+    fun `new settings keep the default toggle and independent category colors`() {
+        val config = ModConfig.read(file)
+        assertFalse(config.enabled)
+        assertEquals("key.keyboard.f3", config.toggleModifier)
+        assertEquals("key.keyboard.b", config.toggleKey)
+        config.categories["DEFAULT"] = HitboxConfig()
+        config.categories["PLAYER"] = HitboxConfig().apply {
+            override = true
+            outlineThickness = 2.25f
+            outlineColor = 0x80402010.toInt()
+        }
+        config.toggled = true
+        config.hideAll = true
+        config.write(file)
+
+        val saved = ModConfig.read(file)
+        assertTrue(saved.toggled)
+        assertFalse(saved.hideAll)
+        assertEquals(-1, saved.categories.getValue("DEFAULT").outlineColor)
+        val player = saved.categories.getValue("PLAYER")
+        assertTrue(player.override)
+        assertEquals(2.25f, player.outlineThickness)
+        assertEquals(0x80402010.toInt(), player.outlineColor)
+    }
+
+    @Test
+    fun `toggle state resets on restart when retention is disabled`() {
+        val config = ModConfig()
+        config.retainToggle = false
+        config.toggle()
+        assertTrue(config.toggled)
+        assertTrue(config.hideAll)
+        config.write(file)
+        val saved = ModConfig.read(file)
+        assertFalse(saved.toggled)
+        assertFalse(saved.hideAll)
+    }
+
+    @Test
+    fun `imports and backs up nested settings with RGBA colors and a custom key`() {
+        val original = """
+            {
+                "enabled": true,
+                "toggleKeybind": {"keyCodes": ["key.keyboard.h"]},
+                "DEFAULT": {"DEFAULT_showCondition": 1},
+                "ARROW": {
+                    "ARROW_override": true,
+                    "ARROW_showGrounded": false,
+                    "ARROW_sideColor": {"class": "org.polyfrost.compose.render.PolyColor", "value": [18, 52, 86, 128]},
+                    "ARROW_outlineHoverColor": {"rgba": [255, 0, 0, 255], "chroma": true}
+                }
+            }
+        """.trimIndent()
+        Files.writeString(file, original)
+        ModConfig.read(file).write(file)
+        val saved = ModConfig.read(file)
+        assertEquals(original, Files.readString(dir.resolve("polyhitbox.json.bak")))
+        assertTrue(saved.enabled)
+        assertEquals("key.keyboard.h", saved.toggleKey)
+        assertEquals("key.keyboard.unknown", saved.toggleModifier)
+        assertEquals(1, saved.categories.getValue("DEFAULT").showCondition)
+        val arrow = saved.categories.getValue("ARROW")
+        assertTrue(arrow.override)
+        assertFalse(arrow.showGrounded)
+        assertEquals(0x80123456.toInt(), arrow.sideColor)
+        assertEquals(0xFFFF0000.toInt(), arrow.outlineHoverColor)
+    }
+
+    @Test
+    fun `imports flat categories and split overrides from earlier saves`() {
+        Files.writeString(file, """
+            {
+                "DEFAULT_lineStyle": 2, "DEFAULT_outlineThickness": 3,
+                "DEFAULT_showCondition": 2, "PLAYER_overwriteLogic": true,
+                "PLAYER_showCondition": 3, "MOB_overwriteVisuals": true
+            }
+        """.trimIndent())
+        val categories = ModConfig.read(file).categories
+        val player = categories.getValue("PLAYER")
+        assertTrue(player.override)
+        assertEquals(3, player.showCondition)
+        assertEquals(HitboxConfig.DASHED, player.lineMode)
+        assertEquals(1.75f, player.outlineThickness)
+        assertEquals(2, categories.getValue("MOB").showCondition)
+    }
+}

@@ -1,13 +1,11 @@
 package org.polyfrost.polyhitbox.render
 
-//? if >1.8.9 {
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
-//?}
 import com.mojang.blaze3d.vertex.VertexConsumer
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
-//? if <1.21.10 && >1.8.9
+//? if <1.21.10
 //import net.minecraft.client.renderer.MultiBufferSource
 //? if >=26.2
 import net.minecraft.client.renderer.SubmitNodeCollector
@@ -15,7 +13,6 @@ import net.minecraft.client.renderer.culling.Frustum
 //? if >=26.2
 import net.minecraft.client.renderer.state.level.CameraRenderState
 import net.minecraft.core.BlockPos
-//? if >1.8.9
 import net.minecraft.core.Direction
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
@@ -48,13 +45,6 @@ import kotlin.math.tan
 
 //? if >=26.3
 import net.minecraft.util.Util
-//? if = 1.8.9 {
-/*import net.minecraft.client.render.platform.GlStateManager
-import net.minecraft.client.render.platform.MemoryTracker
-import net.minecraft.client.render.vertex.DefaultVertexFormat
-import net.minecraft.client.render.vertex.Tesselator
-import org.lwjgl.opengl.GL11
-*///?}
 
 object HitboxRenderer {
     private const val DASH_STEP = 0.005
@@ -99,7 +89,6 @@ object HitboxRenderer {
 
     private var partialTicks = 0f
 
-    private var lastFrameKey = Double.NaN
 
     private var ribbonScale = 0.0
     private var lastFov = -1f
@@ -120,11 +109,10 @@ object HitboxRenderer {
     private var clampSquash = 1.0
 
     private fun active(): Boolean =
-        ModConfig.enabled &&
+        ModConfig.current.enabled &&
         // reduced debug info hides vanilla hitboxes on Minecraft 1.10 and above
-        //? if > 1.8.9
         !Minecraft.getInstance().showOnlyReducedInfo() &&
-        !(ModConfig.hideInF1 && guiHidden())
+        !(ModConfig.current.hideInF1 && guiHidden())
 
     //? if >=26.2 {
     private fun guiHidden(): Boolean = Minecraft.getInstance().gui.hud.isHidden
@@ -143,7 +131,7 @@ object HitboxRenderer {
         fwdY = forward.y().toDouble()
         fwdZ = forward.z().toDouble()
     }
-    //?} elif >1.8.9 {
+    //?} else {
     /*private fun readCamera(camera: Camera) {
         val pos = camera.position
         camX = pos.x
@@ -153,35 +141,6 @@ object HitboxRenderer {
         fwdX = forward.x.toDouble()
         fwdY = forward.y.toDouble()
         fwdZ = forward.z.toDouble()
-    }
-    *///?} else {
-    /*private val modelView = MemoryTracker.createFloatBuffer(16)
-
-    private var eyeOffsetX = 0.0
-    private var eyeOffsetY = 0.0
-    private var eyeOffsetZ = 0.0
-
-    // 1.8.9 bakes the eye offset, third person and bobbing into the modelview
-    private fun readCamera(camera: Entity) {
-        GlStateManager.getFloat(GL11.GL_MODELVIEW_MATRIX, modelView)
-        val m = modelView
-        val tx = m.get(12).toDouble()
-        val ty = m.get(13).toDouble()
-        val tz = m.get(14).toDouble()
-        eyeOffsetX = -(m.get(0) * tx + m.get(1) * ty + m.get(2) * tz)
-        eyeOffsetY = -(m.get(4) * tx + m.get(5) * ty + m.get(6) * tz)
-        eyeOffsetZ = -(m.get(8) * tx + m.get(9) * ty + m.get(10) * tz)
-        val dispatcher = Minecraft.getInstance().entityRenderDispatcher
-        camX = dispatcher.cameraX + eyeOffsetX
-        camY = dispatcher.cameraY + eyeOffsetY
-        camZ = dispatcher.cameraZ + eyeOffsetZ
-        val fx = -m.get(2).toDouble()
-        val fy = -m.get(6).toDouble()
-        val fz = -m.get(10).toDouble()
-        val length = sqrt(fx * fx + fy * fy + fz * fz)
-        fwdX = fx / length
-        fwdY = fy / length
-        fwdZ = fz / length
     }
     *///?}
 
@@ -196,39 +155,28 @@ object HitboxRenderer {
     //?} elif >=1.21.4 {
     /*private fun effectiveFov(camera: Camera): Float =
         (Minecraft.getInstance().gameRenderer as FovAccessor).`polyhitbox$fov`(camera, partialTicks, true)
-    *///?} elif >1.8.9 {
+    *///?} else {
     /*private fun effectiveFov(camera: Camera): Float =
         (Minecraft.getInstance().gameRenderer as FovAccessor).`polyhitbox$fov`(camera, partialTicks, true).toFloat()
-    *///?} else {
-    /*private fun effectiveFov(camera: Entity): Float =
-        (Minecraft.getInstance().gameRenderer as FovAccessor).`polyhitbox$fov`(partialTicks, true)
     *///?}
 
     private fun beginFrame(cull: Frustum?): Boolean {
         if (!active()) return false
         if (!HitboxCategory.anythingVisible()) return false
         val mc = Minecraft.getInstance()
-        val level = mc.level ?: return false
+        if (mc.level == null) return false
         val player = mc.player ?: return false
         val camera = mc.entityRenderDispatcher.camera ?: return false
         readCamera(camera)
         HitboxFog.beginFrame()
         partialTicks = partialTick()
         updateRibbonScale(effectiveFov(camera), mc.window.height)
-        val frameKey = level.gameTime.toDouble() + partialTicks
-        if (frameKey != lastFrameKey) {
-            lastFrameKey = frameKey
-            HitboxCategory.resolveColors()
-        }
         cullFrustum = cull
-        //? if = 1.8.9 {
-        /*hovered = mc.crosshairTarget?.entity
-        *///?} else
         hovered = mc.crosshairPickEntity
         viewer = player
         selfInFirstPerson = if (mc.options.cameraType.isFirstPerson) mc.cameraEntity else null
-        toggled = ModConfig.toggled
-        hideAll = ModConfig.hideAll
+        toggled = ModConfig.current.toggled
+        hideAll = ModConfig.current.hideAll
         colorProviders = HitboxColors.snapshot()
         return true
     }
@@ -306,21 +254,16 @@ object HitboxRenderer {
 
         val hover = entity === hovered && config.hoverColor
         val iframe = config.iframeColor && inIframes(entity)
-        if (config.showSide) d.sideArgb = d.color(tint(entity, HitboxElement.SIDE, hover, iframe, pick(iframe, hover, config.sideIframeArgb, config.sideHoverArgb, config.sideArgb)))
-        if (config.showOutline) d.outlineArgb = d.color(tint(entity, HitboxElement.OUTLINE, hover, iframe, pick(iframe, hover, config.outlineIframeArgb, config.outlineHoverArgb, config.outlineArgb)))
-        if (config.showEyeHeight) d.eyeHeightArgb = d.color(tint(entity, HitboxElement.EYE_HEIGHT, hover, iframe, pick(iframe, hover, config.eyeHeightIframeArgb, config.eyeHeightHoverArgb, config.eyeHeightArgb)))
-        if (config.showViewRay) d.viewRayArgb = d.color(tint(entity, HitboxElement.VIEW_RAY, hover, iframe, pick(iframe, hover, config.viewRayIframeArgb, config.viewRayHoverArgb, config.viewRayArgb)))
+        if (config.showSide) d.sideArgb = d.color(tint(entity, HitboxElement.SIDE, hover, iframe, pick(iframe, hover, config.sideIframeColor, config.sideHoverColor, config.sideColor)))
+        if (config.showOutline) d.outlineArgb = d.color(tint(entity, HitboxElement.OUTLINE, hover, iframe, pick(iframe, hover, config.outlineIframeColor, config.outlineHoverColor, config.outlineColor)))
+        if (config.showEyeHeight) d.eyeHeightArgb = d.color(tint(entity, HitboxElement.EYE_HEIGHT, hover, iframe, pick(iframe, hover, config.eyeHeightIframeColor, config.eyeHeightHoverColor, config.eyeHeightColor)))
+        if (config.showViewRay) d.viewRayArgb = d.color(tint(entity, HitboxElement.VIEW_RAY, hover, iframe, pick(iframe, hover, config.viewRayIframeColor, config.viewRayHoverColor, config.viewRayColor)))
 
         val delta = partialTicks.toDouble()
         val px = Mth.lerp(delta, entity.xo, entity.x)
         val py = Mth.lerp(delta, entity.yo, entity.y)
         val pz = Mth.lerp(delta, entity.zo, entity.z)
-        //? if >1.8.9 {
         val bb = entity.boundingBox
-        //?} else {
-        /*val pickRadius = if (ModConfig.accurateHitboxes) entity.pickRadius.toDouble() else 0.0
-        val bb = entity.boundingBox.inflate(pickRadius)
-        *///?}
         val dx = px - entity.x - camX
         val dy = py - entity.y - camY
         val dz = pz - entity.z - camZ
@@ -330,11 +273,7 @@ object HitboxRenderer {
         d.maxX = bb.maxX + dx
         d.maxY = bb.maxY + dy
         d.maxZ = bb.maxZ + dz
-        //? if >1.8.9 {
         d.eyeY = d.minY + entity.eyeHeight
-        //?} else {
-        /*d.eyeY = d.minY + pickRadius + entity.eyeHeight
-        *///?}
 
         if (config.showViewRay) {
             val view = entity.getViewVector(partialTicks)
@@ -408,10 +347,7 @@ object HitboxRenderer {
         val mc = Minecraft.getInstance()
         val frustum = cullFrustum ?: return false
         if (!mc.entityRenderDispatcher.shouldRender(entity, frustum, camX, camY, camZ) && !entity.hasIndirectPassenger(player)) return false
-        //? if >1.8.9 {
         val pos = entity.blockPosition()
-        //?} else
-        //val pos = BlockPos(entity)
         return mc.level?.isOutsideBuildHeight(pos.y) == true || mc.levelRenderer.isSectionCompiled(pos)
     }
     *///?}
@@ -623,7 +559,7 @@ object HitboxRenderer {
     // world-space width grows with depth so the ribbon keeps a constant on-screen width
     private fun widthDepth(depth: Double, thickness: Float): Double {
         val clamped = max(depth, NEAR_PLANE)
-        if (!ModConfig.thinWithDistance) return clamped
+        if (!ModConfig.current.thinWithDistance) return clamped
         val floor = min(1.0, MIN_THIN_PX / (thickness * HitboxConfig.VANILLA_WIDTH))
         return max(min(clamped, THIN_FROM), clamped * floor)
     }
@@ -709,7 +645,6 @@ object HitboxRenderer {
         return true
     }
 
-    //? if >1.8.9 {
     private val scanPos = BlockPos.MutableBlockPos()
 
     private fun blockBounds(level: Level, x: Int, y: Int, z: Int, out: DoubleArray) {
@@ -725,16 +660,6 @@ object HitboxRenderer {
             shape.max(Direction.Axis.X), shape.max(Direction.Axis.Y), shape.max(Direction.Axis.Z),
         )
     }
-    //?} else {
-    /*private fun blockBounds(level: Level, x: Int, y: Int, z: Int, out: DoubleArray) {
-        val pos = BlockPos(x, y, z)
-        when {
-            level.isAir(pos) -> setBounds(out, Double.NaN, 0.0, 0.0, 0.0, 0.0, 0.0)
-            level.getBlockEntity(pos) != null -> setBounds(out, -1.0, -1.0, -1.0, 2.0, 2.0, 2.0)
-            else -> setBounds(out, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
-        }
-    }
-    *///?}
 
     private fun setBounds(out: DoubleArray, minX: Double, minY: Double, minZ: Double, maxX: Double, maxY: Double, maxZ: Double) {
         out[0] = minX
@@ -796,12 +721,10 @@ object HitboxRenderer {
         }
         if (flat) {
             val color = if (fogMode == HitboxFog.CLEAR) argb else uniformColor
-            emit(vc, x1, y1, z1, color, 0)
-            emit(vc, x2, y2, z2, color, 1)
-            emit(vc, x3, y3, z3, color, 2)
-            emit(vc, x4, y4, z4, color, 3)
-            //? if = 1.8.9
-            //vc.vertices(quadData)
+            emit(vc, x1, y1, z1, color)
+            emit(vc, x2, y2, z2, color)
+            emit(vc, x3, y3, z3, color)
+            emit(vc, x4, y4, z4, color)
             return
         }
         poly.n = 0
@@ -925,41 +848,27 @@ object HitboxRenderer {
 
     private fun take(): FogPoly = if (spare.isEmpty()) FogPoly() else spare.removeAt(spare.size - 1)
 
-    //? if = 1.8.9
-    //private val quadData = IntArray(16)
-
     private fun fan(vc: VertexConsumer, poly: FogPoly, argb: Int) {
         var i = 1
         while (i + 1 < poly.n) {
-            vertex(vc, poly, 0, argb, 0)
-            vertex(vc, poly, i, argb, 1)
-            vertex(vc, poly, i + 1, argb, 2)
-            vertex(vc, poly, min(i + 2, poly.n - 1), argb, 3)
-            //? if = 1.8.9
-            //vc.vertices(quadData)
+            vertex(vc, poly, 0, argb)
+            vertex(vc, poly, i, argb)
+            vertex(vc, poly, i + 1, argb)
+            vertex(vc, poly, min(i + 2, poly.n - 1), argb)
             i += 2
         }
     }
 
-    private fun vertex(vc: VertexConsumer, poly: FogPoly, i: Int, argb: Int, slot: Int) {
+    private fun vertex(vc: VertexConsumer, poly: FogPoly, i: Int, argb: Int) {
         // Fog uses the true position to make sure drawing over the entity doesn't bypass fog
         val color = HitboxFog.apply(poly.a[i], poly.b[i], argb)
-        emit(vc, poly.x[i], poly.y[i], poly.z[i], color, slot)
+        emit(vc, poly.x[i], poly.y[i], poly.z[i], color)
     }
 
-    private fun emit(vc: VertexConsumer, x: Double, y: Double, z: Double, color: Int, slot: Int) {
+    private fun emit(vc: VertexConsumer, x: Double, y: Double, z: Double, color: Int) {
         val baseScale = if (clamping) depthScale(x, y, z) else 1.0
         val scale = if (lineLayering) min(baseScale, VIEW_OFFSET_SCALE) else baseScale
-        //? if > 1.8.9 {
         vc.addVertex((x * scale).toFloat(), (y * scale).toFloat(), (z * scale).toFloat()).setColor(color)
-        //?} else {
-        /*val o = slot * 4
-        quadData[o] = (x * scale).toFloat().toRawBits()
-        quadData[o + 1] = (y * scale).toFloat().toRawBits()
-        quadData[o + 2] = (z * scale).toFloat().toRawBits()
-        // Convert ARGB to ABGR like BufferBuilder.color
-        quadData[o + 3] = (color and 0xFF00FF00.toInt()) or (color ushr 16 and 0xFF) or (color and 0xFF shl 16)
-        *///?}
     }
 
     //? if >=26.2 {
@@ -1003,7 +912,7 @@ object HitboxRenderer {
         val depth = RenderSystem.outputDepthTextureOverride ?: target.depthTextureView ?: return false
         return !depth.isClosed
     }
-    *///?} elif >1.8.9 {
+    *///?} else {
     /*
     private var collecting = false
 
@@ -1031,44 +940,6 @@ object HitboxRenderer {
         drawLevel(buffer.getBuffer(translucent), TRANSLUCENT_PASS)
         buffer.endBatch(translucent)
         clearDrawn()
-    }
-    *///?} else {
-    /*fun renderHitboxes(cull: Frustum?) {
-        if (CeraShaders.shadowPass()) return
-        refreshBlockCache()
-        if (!beginFrame(cull)) return
-        collectLevel()
-        if (drawnCount == 0) return
-        val tesselator = Tesselator.getInstance()
-        val buffer = tesselator.buffer
-        GlStateManager.pushMatrix()
-        GlStateManager.translated(eyeOffsetX, eyeOffsetY, eyeOffsetZ)
-        GlStateManager.enableDepthTest()
-        GlStateManager.depthFunc(GL11.GL_LEQUAL)
-        GlStateManager.depthMask(true)
-        GlStateManager.disableTexture()
-        CeraShaders.beginOutline()
-        GlStateManager.disableLighting()
-        GlStateManager.disableCull()
-        GlStateManager.disableAlphaTest()
-        GlStateManager.enableBlend()
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0)
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormat.POSITION_COLOR)
-        drawLevel(buffer, OPAQUE_PASS)
-        tesselator.end()
-        GlStateManager.depthMask(false)
-        CeraShaders.endOutline()
-        CeraShaders.prepareFill()
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormat.POSITION_COLOR)
-        drawLevel(buffer, TRANSLUCENT_PASS)
-        tesselator.end()
-        GlStateManager.disableBlend()
-        GlStateManager.enableAlphaTest()
-        GlStateManager.enableCull()
-        GlStateManager.enableLighting()
-        GlStateManager.enableTexture()
-        GlStateManager.depthMask(true)
-        GlStateManager.popMatrix()
     }
     *///?}
 }

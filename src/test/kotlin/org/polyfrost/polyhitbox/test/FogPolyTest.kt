@@ -1,6 +1,5 @@
 package org.polyfrost.polyhitbox.test
 
-//? if >1.8.9
 import com.mojang.blaze3d.vertex.VertexConsumer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -8,7 +7,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.polyhitbox.render.FogPoly
 import org.polyfrost.polyhitbox.render.HitboxFog
-//? if >1.8.9 {
 import org.polyfrost.polyhitbox.config.HitboxConfig
 import org.polyfrost.polyhitbox.render.HitboxRenderer
 import java.lang.reflect.InvocationHandler
@@ -17,7 +15,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
-//?}
 
 class FogPolyTest {
     // A ribbon running from 4 to 6 blocks away with fog ending at 5 blocks
@@ -92,7 +89,6 @@ class FogPolyTest {
         assertEquals(listOf(0.5, 0.5), onCut)
     }
 
-    //? if >1.8.9 {
     private val argb = 0x80336699.toInt()
 
     private fun classify(lo: Double, hi: Double): Int {
@@ -330,9 +326,8 @@ class FogPolyTest {
             scale.setDouble(null, savedScale)
         }
     }
-    //?}
 
-    //? if <1.21.8 && >1.8.9 {
+    //? if <1.21.8 {
     /*@Test
     fun `smooth fog follows the vanilla shape and curve`() {
         try {

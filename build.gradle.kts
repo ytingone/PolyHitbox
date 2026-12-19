@@ -1,6 +1,5 @@
 import dev.detekt.gradle.Detekt
 import net.ltgt.gradle.errorprone.errorprone
-import net.ornithemc.ploceus.api.PloceusGradleExtensionApi
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -8,9 +7,6 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     id("dev.kikugie.loom-back-compat")
     id("org.jetbrains.kotlin.jvm") version "2.4.20"
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.20"
-    id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT" apply false
-    id("ploceus") version "1.17.4" apply false
     id("me.modmuss50.mod-publish-plugin") version "2.2.0"
     id("dev.detekt") version "2.0.0-alpha.6"
     id("net.ltgt.errorprone") version "5.1.1"
@@ -24,25 +20,13 @@ val mcversion: String = sc.current.version
 val mcDependencyVersion: String = sc.properties.getOrNull<String>("deps.minecraft") ?: mcversion
 val versionrange: String = sc.properties["mod.mc_compat"]
 val loaderversion: String = sc.properties["deps.fabric_loader"]
-val oneconfigversion: String = sc.properties["deps.oneconfig"]
-val isOrnithe = mcversion == "1.8.9"
-val loader = if (isOrnithe) "ornithe" else "fabric"
-val ploceus = if (isOrnithe) {
-    pluginManager.apply("net.fabricmc.fabric-loom-remap")
-    pluginManager.apply("ploceus")
-    configurations.configureEach { exclude(group = "org.lwjgl.lwjgl") }
-    extensions.getByType<PloceusGradleExtensionApi>().apply { setIntermediaryGeneration(2) }
-} else null
 
 version = "$modversion+$mcversion"
 base.archivesName = modid
 
 val requiredJava: JavaVersion = when {
     sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
-    sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
-    sc.current.parsed >= "1.18" -> JavaVersion.VERSION_17
-    sc.current.parsed >= "1.17" -> JavaVersion.VERSION_16
-    else -> JavaVersion.VERSION_25
+    else -> JavaVersion.VERSION_21
 }
 
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
@@ -50,10 +34,10 @@ val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releas
 
 val modmenuVersion = when {
     sc.current.parsed >= "26.4" -> "22.0.0-beta.2"
+    sc.current.parsed >= "26.3" -> "21.0.3"
     sc.current.parsed >= "26.2" -> "20.0.0-beta.4"
     sc.current.parsed >= "26.1" -> "18.0.0-beta.1"
     sc.current.parsed >= "1.21.11" -> "17.0.0"
-    sc.current.version == "1.8.9" -> "0.5.0+mc1.8.9"
     else -> "11.0.4"
 }
 
@@ -66,33 +50,17 @@ repositories {
     mavenLocal()
     mavenCentral()
     google()
-    maven("https://maven.ornithemc.net/releases") { name = "OrnitheMC" }
-    maven("https://repo.polyfrost.org/releases") { name = "Polyfrost Releases" }
-    maven("https://repo.polyfrost.org/snapshots") { name = "Polyfrost Snapshots" }
-    maven("https://central.sonatype.com/repository/maven-snapshots") {
-        name = "Sonatype Snapshots"
-        content { includeGroup("net.kyori") }
-    }
-    strictMaven(if (isOrnithe) "https://maven.ornithemc.net/releases" else "https://maven.terraformersmc.com/", "TerraformersMC", "com.terraformersmc")
+    strictMaven("https://maven.shedaniel.me/", "Cloth Config", "me.shedaniel.cloth")
+    strictMaven("https://maven.terraformersmc.com/", "TerraformersMC", "com.terraformersmc")
     strictMaven("https://maven.fabricmc.net/", "FabricMC", "net.fabricmc")
     strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
     strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
-    strictMaven("https://maven.cloverclient.com/releases", "CloverClient", "pl.tomgirl")
-    strictMaven("https://redirector.kotlinlang.org/maven/compose-dev", "JetBrains Compose Dev", "org.jetbrains.skiko")
 }
 
 dependencies {
     minecraft("com.mojang:minecraft:$mcDependencyVersion")
 
-    if (isOrnithe) {
-        mappings(ploceus!!.layeredMappings {
-            mappings("net.ornithemc:feather-gen2:$mcversion+build.${sc.properties.get<String>("deps.feather_build")}:v2") {
-                containsUnpick()
-            }
-            mappings(rootProject.file("mappings/feather-overrides.tiny"))
-        })
-        testCompileOnly("net.ornithemc.osl-gen2:entrypoints:${sc.properties.get<String>("deps.osl_entrypoints")}")
-    } else if (sc.current.parsed >= "26.1") {
+    if (sc.current.parsed >= "26.1") {
         loomx.applyMojangMappings()
     } else {
         @Suppress("UnstableApiUsage")
@@ -100,18 +68,18 @@ dependencies {
     }
 
     modImplementation("net.fabricmc:fabric-loader:$loaderversion")
-    modImplementation("org.polyfrost.oneconfig:$mcversion-$loader:$oneconfigversion")
+    modImplementation("net.fabricmc:fabric-language-kotlin:${sc.properties.get<String>("deps.fabric_language_kotlin")}")
+    modImplementation("me.shedaniel.cloth:cloth-config-fabric:${sc.properties.get<String>("deps.cloth_config")}") {
+        isTransitive = false
+    }
 
     sc.properties.getOrNull<String>("deps.fabric_api")?.let {
         modImplementation("net.fabricmc.fabric-api:fabric-api:$it")
     }
 
-    modCompileOnly("com.terraformersmc:modmenu:$modmenuVersion") { isTransitive = false }
+    modImplementation("com.terraformersmc:modmenu:$modmenuVersion") { isTransitive = false }
     sc.properties.getOrNull<String>("deps.iris")?.let {
         modCompileOnly("maven.modrinth:iris:$it") { isTransitive = false }
-    }
-    sc.properties.getOrNull<String>("deps.cera")?.let {
-        modCompileOnly("maven.modrinth:cera:$it") { isTransitive = false }
     }
 
     testImplementation("org.junit.jupiter:junit-jupiter:${sc.properties.get<String>("deps.junit")}")
@@ -189,7 +157,6 @@ tasks {
             "mod_id" to modid,
             "mod_name" to modname,
             "mod_version" to modversion,
-            "oneconfig_version" to oneconfigversion,
             "minecraft_version_range" to versionrange,
             "loader_version" to loaderversion
         )
@@ -254,7 +221,7 @@ publishMods {
     changelog = changelogs
     type = STABLE
 
-    modLoaders.add(loader)
+    modLoaders.add("fabric")
 
     dryRun = modrinthId == null || modrinthToken == null || (curseforgeId != null && curseforgeToken == null)
 
@@ -265,12 +232,13 @@ publishMods {
 
             minecraftVersions.addAll(compatibleVersions.ifEmpty { listOf(mcversion) })
 
-            requires("oneconfig")
+            requires("cloth-config")
+            optional("modmenu")
             requires("fabric-language-kotlin")
         }
     }
 
-    if (curseforgeId != null && !isOrnithe) {
+    if (curseforgeId != null) {
         curseforge {
             projectId = curseforgeId
             accessToken = curseforgeToken.orEmpty()
@@ -278,10 +246,9 @@ publishMods {
             minecraftVersions.addAll(compatibleVersions.ifEmpty { listOf(mcversion) })
             client = true
 
-            requires("oneconfig")
+            requires("cloth-config")
+            optional("modmenu")
             requires("fabric-language-kotlin")
         }
     }
 }
-
-if (curseforgeId != null && isOrnithe) tasks.register("publishCurseforge")
