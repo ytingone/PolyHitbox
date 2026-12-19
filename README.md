@@ -1,7 +1,6 @@
 # PolyHitbox
 
-[![Modrinth downloads](https://img.shields.io/modrinth/dt/Mptc0jo6?style=flat&logo=modrinth&label=Modrinth&color=1bd96a)](https://modrinth.com/mod/hitbox)
-[![CurseForge downloads](https://img.shields.io/curseforge/dt/1148007?style=flat&logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/polyhitbox)
+This independent fork of [Polyfrost/PolyHitbox](https://github.com/Polyfrost/PolyHitbox) uses Cloth Config and Mod Menu. Download the JAR for your Minecraft version from [GitHub Releases](https://github.com/ytingone/PolyHitbox/releases).
 
 PolyHitbox replaces Minecraft's hitboxes with ones you can style, down to which entities get one.
 
@@ -41,8 +40,3 @@ PolyHitbox doesn't work together with Combat Hitboxes.
 ## Supported versions
 
 Minecraft 1.21.1, 1.21.11, and 26.1–26.4 on Fabric.
-
-## Support
-
-- Report bugs and ask questions on the [Polyfrost Discord](https://polyfrost.org/discord).
-- Check [Polyfrost Status](https://status.polyfrost.org/) if a Polyfrost service is down.

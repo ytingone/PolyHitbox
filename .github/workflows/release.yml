@@ -1,0 +1,33 @@
+name: GitHub Release
+
+on:
+  push:
+    tags: 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/gradle.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: '*.jar'
+          path: jars
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Publish mod jars to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s failglob
+          gh release create "$GITHUB_REF_NAME" jars/*.jar \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

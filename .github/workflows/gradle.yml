@@ -2,18 +2,19 @@ name: build
 
 on:
   push:
-    branches: '*'
+    branches: '**'
     paths-ignore:
       - 'README.md'
       - 'LICENSE'
       - '.gitignore'
   pull_request:
-    branches: '*'
+    branches: '**'
     paths-ignore:
       - 'README.md'
       - 'LICENSE'
       - '.gitignore'
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -73,3 +74,4 @@ jobs:
         with:
           path: ${{ steps.mod-jar.outputs.path }}
           archive: false
+          if-no-files-found: error

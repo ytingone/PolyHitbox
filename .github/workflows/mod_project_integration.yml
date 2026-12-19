@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   add-to-project:
+    if: github.repository == 'Polyfrost/PolyHitbox'
     name: Add issue/PR to project
     runs-on: ubuntu-latest
     env:
