@@ -1,7 +1,14 @@
 pluginManagement {
     repositories {
         mavenCentral()
-        gradlePluginPortal()
+        gradlePluginPortal {
+            // Portal redirects for Loom bypass the Maven Central mirror used in CI.
+            content {
+                excludeGroup("dev.kikugie.loom-back-compat")
+                excludeModule("dev.kikugie", "loom-back-compat")
+                excludeGroupAndSubgroups("net.fabricmc")
+            }
+        }
         maven("https://maven.fabricmc.net/")
         maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
         maven("https://maven.kikugie.dev/snapshots") { name = "KikuGie Snapshots" }
