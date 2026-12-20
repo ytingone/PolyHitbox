@@ -1,0 +1,4 @@
+{
+  "polyhitbox.saveFailed.title": "PolyHitbox couldn't save settings",
+  "polyhitbox.saveFailed.message": "Changes last only until restart. Check the log."
+}

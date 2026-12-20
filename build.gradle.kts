@@ -32,15 +32,6 @@ val requiredJava: JavaVersion = when {
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
     ?.asList().orEmpty().map { it.toString() }
 
-val modmenuVersion = when {
-    sc.current.parsed >= "26.4" -> "22.0.0-beta.2"
-    sc.current.parsed >= "26.3" -> "21.0.3"
-    sc.current.parsed >= "26.2" -> "20.0.0-beta.4"
-    sc.current.parsed >= "26.1" -> "18.0.0-beta.1"
-    sc.current.parsed >= "1.21.11" -> "17.0.0"
-    else -> "11.0.4"
-}
-
 repositories {
     fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
         forRepository { maven(url) { name = alias } }
@@ -77,7 +68,7 @@ dependencies {
         modImplementation("net.fabricmc.fabric-api:fabric-api:$it")
     }
 
-    modImplementation("com.terraformersmc:modmenu:$modmenuVersion") { isTransitive = false }
+    modImplementation("com.terraformersmc:modmenu:${sc.properties.get<String>("deps.modmenu")}") { isTransitive = false }
     sc.properties.getOrNull<String>("deps.iris")?.let {
         modCompileOnly("maven.modrinth:iris:$it") { isTransitive = false }
     }

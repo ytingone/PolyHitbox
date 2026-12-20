@@ -1,5 +1,6 @@
 ## Unreleased
 - Replaced OneConfig with Cloth Config and a settings screen accessible from Mod Menu
+- Preserved unknown settings across saves and added an in-game warning when settings cannot be saved
 - Dropped support for Minecraft 1.8.9 on Ornithe
 
 ## 1.4.8

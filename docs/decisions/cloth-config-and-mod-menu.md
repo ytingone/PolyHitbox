@@ -60,14 +60,17 @@ falls back to the root otherwise. It strips the category prefix, so
   becomes the modifier. For a single trigger with a modifier bit, the importer
   maps Shift, Control, Alt or Super to the corresponding left-hand key.
 
-On read, the client clamps show conditions to 0–3, line modes to 0–1, dash lengths
+When a setting has the wrong type, the client uses that setting's default.
+It clamps show conditions to 0–3, line modes to 0–1, dash lengths
 to 1–20 and thicknesses to 0.5–3×. It binds each category to the same
 [HitboxConfig](../../src/main/kotlin/org/polyfrost/polyhitbox/config/HitboxConfig.kt)
 instance held in the map. This lets the screen and renderer share saved edits.
 
 **The first save replaces the legacy file.** Saving the screen always writes the
 configuration. A toggle press also saves it when retention is enabled. In either
-case, `ModConfig` writes to `polyhitbox.json.tmp`, then moves it over
+case, `ModConfig` rereads the file and merges its settings into the existing JSON.
+This keeps unknown fields and categories from other versions. It writes the result
+to a unique temporary file in the same directory, then moves it over
 `polyhitbox.json`. Before that first save, restarting repeats the import and
 leaves an existing backup untouched.
 
@@ -124,9 +127,9 @@ then the base color. Registered color providers can adjust that selection.
 - Legacy bindings with more than two inputs, counting modifier bits, fall back
   to F3+B. If Minecraft rejects either saved key name at startup, the client
   resets both keys in memory. Clearing the modifier permits a single trigger.
-- A read or backup failure logs an error and loads defaults. A later save can
-  replace the unreadable file. Preserve it before saving if recovery matters.
-  The importer never refreshes an existing backup or restores it automatically.
-- A failed write leaves edits active in memory. The temporary file reduces the
-  risk of writing partial JSON to the main file, but the move does not request
-  atomic replacement.
+- A read or backup failure logs an error and loads defaults. Saves stop if the
+  file still cannot be read, imported or backed up. The importer never refreshes
+  an existing backup or restores it automatically.
+- A failed save leaves edits active in memory. Once Minecraft's GUI is ready,
+  a notification directs the player to the log. The temporary file reduces
+  the risk of partial writes, but the move does not request atomic replacement.
