@@ -1,6 +1,6 @@
 # 0001. Replace OneConfig with Cloth Config and Mod Menu
 
-**Status** — Implemented, [unreleased](../../CHANGELOG.md#unreleased).
+**Status** — Implemented, [released in 1.4.8.1](../../CHANGELOG.md#1481).
 
 ## 1. Context and objectives
 
@@ -61,8 +61,12 @@ falls back to the root otherwise. It strips the category prefix, so
   maps Shift, Control, Alt or Super to the corresponding left-hand key.
 
 When a setting has the wrong type, the client uses that setting's default.
-It clamps show conditions to 0–3, line modes to 0–1, dash lengths
-to 1–20 and thicknesses to 0.5–3×. It binds each category to the same
+It clamps show conditions to 0–4, line modes to 0–2, blend modes to 0–7,
+2D shapes to 0–2, dash lengths to 1–20 and thicknesses to 0.4–3×.
+Held item IDs accept an optional namespace that defaults to `minecraft`.
+The delay after switching items ranges from 0 to 10 seconds.
+
+The client binds each category to the same
 [HitboxConfig](../../src/main/kotlin/org/polyfrost/polyhitbox/config/HitboxConfig.kt)
 instance held in the map. This lets the screen and renderer share saved edits.
 
@@ -107,6 +111,7 @@ press inverts both `hideAll` and `toggled`.
 | 1 · Toggled | `toggled` | Restore the saved value if retention is enabled, otherwise start hidden |
 | 2 · Hovered | Entity under the crosshair | Re-evaluate each frame |
 | 3 · Never | Hidden | Hidden |
+| 4 · Held | A listed item is held or the delay is still active | Check the held items again |
 
 For example, enable PolyHitbox with retention on and both flags initially false.
 Pressing F3+B hides Always and shows Toggled. On restart, only `toggled` stays

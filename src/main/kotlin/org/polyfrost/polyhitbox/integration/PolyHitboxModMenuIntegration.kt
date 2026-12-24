@@ -53,6 +53,15 @@ class PolyHitboxModMenuIntegration : ModMenuApi {
             "Hold this key while pressing the toggle key. Press Escape to use a single key.")
         key("Toggle Key", config::toggleKey, defaults.toggleKey, true,
             "Switch Toggled hitboxes on or off and hide or show Always hitboxes.")
+
+        tab.addEntry(entries.startStrList(literal("Held Items"), config.holdingItems)
+            .setDefaultValue(defaults.holdingItems).setSaveConsumer { config.holdingItems = it.toList() }
+            .setTooltip(literal("For the Held show condition, enter one item ID per row, such as bow or minecraft:trident.")).build())
+        toggle("Include Offhand", config::includeOffhand, defaults.includeOffhand, "Count held items in your offhand.")
+        tab.addEntry(entries.startIntSlider(literal("Keep Showing For"), (config.keepShowingFor * 2).roundToInt(), 0, 20)
+            .setDefaultValue(0).setTextGetter { literal("${it / 2f} s") }
+            .setSaveConsumer { config.keepShowingFor = it / 2f }
+            .setTooltip(literal("How long to show hitboxes after switching away from a held item.")).build())
     }
 
     private fun addHitbox(tab: ConfigCategory, entries: ConfigEntryBuilder, category: HitboxCategory) {
@@ -72,23 +81,30 @@ class PolyHitboxModMenuIntegration : ModMenuApi {
                 .setTooltip(literal("Draw hitboxes for arrows stuck in blocks.")).build())
         }
 
-        fun choice(label: String, setting: KMutableProperty0<Int>, options: Array<String>) =
+        fun choice(label: String, setting: KMutableProperty0<Int>, options: Array<String>, display: Requirement? = null) =
             entries.startSelector(literal(label), Array(options.size) { it }, setting.get())
                 .setNameProvider { literal(options[it]) }.setDefaultValue(0)
-                .setSaveConsumer(setting::set).setRequirement(active).build().also { tab.addEntry(it) }
+                .setSaveConsumer(setting::set).setRequirement(active).setDisplayRequirement(display).build().also { tab.addEntry(it) }
 
-        choice("Show Condition", cfg::showCondition, arrayOf("Always", "Toggled", "Hovered", "Never"))
-        val style = choice("Line Style", cfg::lineMode, arrayOf("Normal", "Dashed"))
+        choice("Show Condition", cfg::showCondition, arrayOf("Always", "Toggled", "Hovered", "Never", "Held"))
+        val style = choice("Line Style", cfg::lineMode, arrayOf("Normal", "Dashed", "Corners Only"))
         tab.addEntry(entries.startIntSlider(literal("Dash Length"), cfg.dashFactor, 1, 20)
             .setDefaultValue(defaults.dashFactor).setSaveConsumer { cfg.dashFactor = it }
             .setRequirement(active).setDisplayRequirement(Requirement.isValue(style, HitboxConfig.DASHED)).build())
 
-        fun toggle(label: String, setting: KMutableProperty1<HitboxConfig, Boolean>, description: String) =
+        choice("Blend Mode", cfg::blendMode,
+            arrayOf("Normal", "Additive", "Multiply", "Screen", "Invert", "Subtract", "Darken", "Lighten"))
+
+        fun toggle(label: String, setting: KMutableProperty1<HitboxConfig, Boolean>, description: String, display: Requirement? = null) =
             entries.startBooleanToggle(literal(label), setting.get(cfg))
                 .setDefaultValue(setting.get(defaults)).setSaveConsumer { setting.set(cfg, it) }
-                .setTooltip(literal(description)).setRequirement(active).build().also { tab.addEntry(it) }
+                .setTooltip(literal(description)).setRequirement(active).setDisplayRequirement(display).build().also { tab.addEntry(it) }
 
         toggle("Draw Over Entity", HitboxConfig::drawOverEntity, "Blocks and other entities still cover the hitbox.")
+        val flat = Requirement.isTrue(toggle("Screen-Space (2D)", HitboxConfig::flat,
+            "Draw the hitbox as a flat shape on screen. The view ray stays 3D."))
+        choice("2D Shape", cfg::flatShape, arrayOf("Exact", "Surrounding Square", "Fitted Square"), flat)
+        toggle("Keep on Screen", HitboxConfig::flatKeepOnScreen, "Stop the shape at the screen edges.", flat)
         val hover = toggle("Different Color on Hover", HitboxConfig::hoverColor, "Highlight the target under your crosshair.")
         val iframe = toggle("Different Color After a Hit", HitboxConfig::iframeColor,
             "Highlight invulnerable entities after a hit. Takes priority over the hover color.")
@@ -108,10 +124,10 @@ class PolyHitboxModMenuIntegration : ModMenuApi {
             color("Hovered $label Color", hovered, Requirement.all(visible, Requirement.isTrue(hover)))
             color("After-Hit $label Color", hit, Requirement.all(visible, Requirement.isTrue(iframe)))
             if (thickness != null) {
-                tab.addEntry(entries.startIntSlider(literal("$label Thickness"), (thickness.get(cfg) * 4).roundToInt(), 2, 12)
-                    .setDefaultValue((thickness.get(defaults) * 4).roundToInt()).setTextGetter { literal("${it / 4f}×") }
+                tab.addEntry(entries.startIntSlider(literal("$label Thickness"), (thickness.get(cfg) * 20).roundToInt(), 8, 60)
+                    .setDefaultValue((thickness.get(defaults) * 20).roundToInt()).setTextGetter { literal("${it / 20f}×") }
                     .setTooltip(literal("Line width as a multiple of vanilla's 2.5 pixels."))
-                    .setSaveConsumer { thickness.set(cfg, it / 4f) }
+                    .setSaveConsumer { thickness.set(cfg, it / 20f) }
                     .setRequirement(active).setDisplayRequirement(visible).build())
             }
         }

@@ -1,4 +1,11 @@
-## Unreleased
+## 1.5.1.1
+- Added screen-space (2D) hitboxes, blend modes and a Corners Only line style
+- Added the Held show condition with item IDs, offhand support and a delay after switching items
+- Lowered the minimum line width to 1 pixel
+- Improved rendering performance and fixed Draw Over Entity near blocks
+- Kept the Cloth Config settings screen without OneConfig's live preview
+
+## 1.4.8.1
 - Replaced OneConfig with Cloth Config and a settings screen accessible from Mod Menu
 - Preserved unknown settings across saves and added an in-game warning when settings cannot be saved
 - Dropped support for Minecraft 1.8.9 on Ornithe

@@ -17,6 +17,9 @@ class ModConfig {
     var enabled = false
     var hideInF1 = true
     var thinWithDistance = true
+    var holdingItems: List<String> = emptyList()
+    var includeOffhand = true
+    var keepShowingFor = 0f
     var toggleModifier = "key.keyboard.f3"
     var toggleKey = "key.keyboard.b"
     var retainToggle = true
@@ -156,17 +159,22 @@ class ModConfig {
             val root = settings(file)
             val config = gson.fromJson(root.validFields(globalDefaults), ModConfig::class.java)
             if (!config.retainToggle) config.toggled = false
+            config.holdingItems = root["holdingItems"]?.takeIf { it.isJsonArray }?.asJsonArray
+                ?.filter { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.map { it.asString }.orEmpty()
+            config.keepShowingFor = config.keepShowingFor.coerceIn(0f, 10f)
             val categories = root.getAsJsonObject("categories") ?: return config
             for (category in HitboxCategory.entries) {
                 val fields = categories.getAsJsonObject(category.name) ?: continue
                 val cfg = gson.fromJson(fields.validFields(categoryDefaults), HitboxConfig::class.java)
                 config.categories[category.name] = cfg
-                cfg.showCondition = cfg.showCondition.coerceIn(0, 3)
-                cfg.lineMode = cfg.lineMode.coerceIn(HitboxConfig.NORMAL, HitboxConfig.DASHED)
+                cfg.showCondition = cfg.showCondition.coerceIn(0, HitboxConfig.HOLDING)
+                cfg.lineMode = cfg.lineMode.coerceIn(HitboxConfig.NORMAL, HitboxConfig.CORNERS)
+                cfg.blendMode = cfg.blendMode.coerceIn(HitboxConfig.BLEND_NORMAL, HitboxConfig.BLEND_LIGHTEN)
+                cfg.flatShape = cfg.flatShape.coerceIn(HitboxConfig.FLAT_EXACT, HitboxConfig.FLAT_FITTED)
                 cfg.dashFactor = cfg.dashFactor.coerceIn(1, 20)
-                cfg.outlineThickness = cfg.outlineThickness.coerceIn(0.5f, 3f)
-                cfg.eyeHeightThickness = cfg.eyeHeightThickness.coerceIn(0.5f, 3f)
-                cfg.viewRayThickness = cfg.viewRayThickness.coerceIn(0.5f, 3f)
+                cfg.outlineThickness = cfg.outlineThickness.coerceIn(1f / HitboxConfig.VANILLA_WIDTH, 3f)
+                cfg.eyeHeightThickness = cfg.eyeHeightThickness.coerceIn(1f / HitboxConfig.VANILLA_WIDTH, 3f)
+                cfg.viewRayThickness = cfg.viewRayThickness.coerceIn(1f / HitboxConfig.VANILLA_WIDTH, 3f)
             }
             return config
         }

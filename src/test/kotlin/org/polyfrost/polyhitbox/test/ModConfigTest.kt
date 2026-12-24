@@ -10,6 +10,7 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.polyfrost.polyhitbox.config.HitboxConfig
 import org.polyfrost.polyhitbox.config.ModConfig
+import org.polyfrost.polyhitbox.render.HeldItems
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -87,7 +88,57 @@ class ModConfigTest {
         assertEquals(20, arrow.dashFactor)
         val player = config.categories.getValue("PLAYER")
         assertTrue(player.override)
-        assertEquals(0.5f, player.outlineThickness)
+        assertEquals(1f, player.outlineThickness * HitboxConfig.VANILLA_WIDTH)
+    }
+
+    @Test
+    fun `held items and screen space settings survive migration and saving`() {
+        Files.writeString(file, """
+            {
+                "holdingItems": ["bow", "example:spear"], "includeOffhand": false, "keepShowingFor": 2.5,
+                "DEFAULT": {
+                    "DEFAULT_showCondition": 4, "DEFAULT_lineMode": 2, "DEFAULT_blendMode": 7,
+                    "DEFAULT_flat": true, "DEFAULT_flatShape": 2, "DEFAULT_flatKeepOnScreen": true,
+                    "DEFAULT_outlineThickness": 0.4
+                }
+            }
+        """.trimIndent())
+        ModConfig.read(file).write(file)
+        val saved = ModConfig.read(file)
+        assertEquals(listOf("bow", "example:spear"), saved.holdingItems)
+        assertFalse(saved.includeOffhand)
+        assertEquals(2.5f, saved.keepShowingFor)
+        val cfg = saved.categories.getValue("DEFAULT")
+        assertEquals(HitboxConfig.HOLDING, cfg.showCondition)
+        assertEquals(HitboxConfig.CORNERS, cfg.lineMode)
+        assertEquals(HitboxConfig.BLEND_LIGHTEN, cfg.blendMode)
+        assertTrue(cfg.flat)
+        assertEquals(HitboxConfig.FLAT_FITTED, cfg.flatShape)
+        assertTrue(cfg.flatKeepOnScreen)
+        assertEquals(0.4f, cfg.outlineThickness)
+    }
+
+    @Test
+    fun `held item IDs accept short names and custom namespaces`() {
+        assertEquals("minecraft:bow", HeldItems.normalize(" Bow "))
+        assertEquals("example:spear", HeldItems.normalize("example:spear"))
+        assertEquals("", HeldItems.normalize("  "))
+    }
+
+    @Test
+    fun `invalid item entries and out of range rendering choices are safe`() {
+        Files.writeString(file, """
+            {
+                "holdingItems": [null, 3, {}, "bow"], "keepShowingFor": 15,
+                "categories": {"PLAYER": {"blendMode": 99, "flatShape": -1}}
+            }
+        """.trimIndent())
+        val config = ModConfig.read(file)
+        assertEquals(listOf("bow"), config.holdingItems)
+        assertEquals(10f, config.keepShowingFor)
+        val player = config.categories.getValue("PLAYER")
+        assertEquals(HitboxConfig.BLEND_LIGHTEN, player.blendMode)
+        assertEquals(HitboxConfig.FLAT_EXACT, player.flatShape)
     }
 
     @Test
